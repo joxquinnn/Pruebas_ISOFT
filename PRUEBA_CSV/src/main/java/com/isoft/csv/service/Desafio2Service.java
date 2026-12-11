@@ -22,7 +22,7 @@ public class Desafio2Service {
     public List<Usuario> obtenerUltimos10Conectados() {
         return dataLoader.getTodosLosUsuarios().stream()
                 // Comparator.comparing sirve para ordenar la lista según en este
-                //  caso la última conexión, el metodo reversed lo invierte para
+                //  caso la última conexión, reversed lo invierte para
                 //  obtener los más recientes
                 .sorted(Comparator.comparing(Usuario::getUltimaConexion).reversed())
                 .limit(10)

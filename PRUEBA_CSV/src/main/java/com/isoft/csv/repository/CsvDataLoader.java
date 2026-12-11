@@ -2,6 +2,7 @@ package com.isoft.csv.repository;
 
 import com.isoft.csv.model.Usuario;
 import jakarta.annotation.PostConstruct;
+import lombok.Getter;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
 
@@ -14,13 +15,17 @@ import java.util.*;
 
 @Component
 public class CsvDataLoader {
+    @Getter
+    private final Map<Integer, Usuario> usuariosPorId = new HashMap<>();
+    private final LocalDate fechaLimite = LocalDate.of(2020,7,1);
+    private final Map<String, Usuario> usuariosPorCorreo = new LinkedHashMap<>();
+    private final Map<Integer, Set<Integer>> seguidoresPorUsuarioId = new HashMap<>();
 
     private static final List<DateTimeFormatter> FORMATOS_FECHA = List.of(
             DateTimeFormatter.ofPattern("dd-MM-yy"),
             DateTimeFormatter.ofPattern("yyyy-MM-dd"),
             DateTimeFormatter.ofPattern("dd-MM-yyyy")
     );
-    private final LocalDate fechaLimite = LocalDate.of(2020,7,1);
 
     private LocalDate parsearFecha(String texto) {
         for (DateTimeFormatter fmt : FORMATOS_FECHA) {
@@ -41,10 +46,6 @@ public class CsvDataLoader {
         }
         return ids;
     }
-
-    private final Map<String, Usuario> usuariosPorCorreo = new LinkedHashMap<>();
-    private final Map<Integer, Usuario> usuariosPorId = new HashMap<>();
-    private final Map<Integer, Set<Integer>> seguidoresPorUsuarioId = new HashMap<>();
 
     private void cargarArchivo(String rutaClasspath) {
         try (BufferedReader br = new BufferedReader(
@@ -93,10 +94,7 @@ public class CsvDataLoader {
     }
 
     public Collection<Usuario> getTodosLosUsuarios() { return usuariosPorId.values(); }
-    public Map<Integer, Usuario> getUsuariosPorId() { return usuariosPorId; }
-    public Set<Integer> getSeguidoresDe(int usuarioId) {
-        return seguidoresPorUsuarioId.getOrDefault(usuarioId, Collections.emptySet());
-    }
+    public Set<Integer> getSeguidoresDe(int usuarioId) { return seguidoresPorUsuarioId.getOrDefault(usuarioId, Collections.emptySet()); }
     // un usuario está inactivo si su última conexión es anterior a la fecha límite
     public boolean esInactivo(Usuario usuario) { return usuario.getUltimaConexion().isBefore(fechaLimite); }
 }

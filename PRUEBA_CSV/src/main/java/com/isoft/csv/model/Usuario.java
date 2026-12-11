@@ -1,13 +1,18 @@
 package com.isoft.csv.model;
 
+import lombok.Getter;
+import lombok.Setter;
+
 import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.Set;
 
+@Getter
 public class Usuario {
 
     private int id;
     private String correo;
+    @Setter
     private LocalDate ultimaConexion;
     private Set<Integer> siguiendo = new HashSet<>();
 
@@ -17,15 +22,4 @@ public class Usuario {
         this.ultimaConexion = ultimaConexion;
         this.siguiendo = siguiendo;
     }
-
-    public boolean esInactivo(LocalDate fechaCorte, int aniosLimite) {
-        return ultimaConexion.isBefore(fechaCorte.minusYears(aniosLimite));
-    }
-
-    public int getId() { return id; }
-    public String getCorreo() { return correo; }
-    public LocalDate getUltimaConexion() { return ultimaConexion; }
-    public void setUltimaConexion(LocalDate ultimaConexion) { this.ultimaConexion = ultimaConexion; }
-    public Set<Integer> getSiguiendo() { return siguiendo; }
 }
-
