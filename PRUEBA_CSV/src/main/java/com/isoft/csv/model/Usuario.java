@@ -22,4 +22,7 @@ public class Usuario {
         this.ultimaConexion = ultimaConexion;
         this.siguiendo = siguiendo;
     }
+    public boolean esInactivoAntesDe(LocalDate fechaLimite) {
+        return this.ultimaConexion.isBefore(fechaLimite);
+    }
 }

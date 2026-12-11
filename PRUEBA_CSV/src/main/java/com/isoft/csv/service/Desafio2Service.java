@@ -1,9 +1,11 @@
 package com.isoft.csv.service;
 
 import com.isoft.csv.model.Usuario;
-import com.isoft.csv.repository.CsvDataLoader;
+import com.isoft.csv.repository.UsuarioRepository;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
@@ -11,16 +13,20 @@ import java.util.List;
 
 @Service
 public class Desafio2Service {
+    private final UsuarioRepository repository;
+    private final LocalDate fechaLimite;
 
-    private final CsvDataLoader dataLoader;
-
-    public Desafio2Service(CsvDataLoader dataLoader) {
-        this.dataLoader = dataLoader;
+    public Desafio2Service(
+            UsuarioRepository repository,
+            @Value("${app.usuarios.fecha-limite:2020-07-01}") LocalDate fechaLimite
+    ) {
+        this.repository = repository;
+        this.fechaLimite = fechaLimite;
     }
 
     // últimos 10 usuarios que se hayan conectado más recientemente
     public List<Usuario> obtenerUltimos10Conectados() {
-        return dataLoader.getTodosLosUsuarios().stream()
+        return repository.getTodosLosUsuarios().stream()
                 // Comparator.comparing sirve para ordenar la lista según en este
                 //  caso la última conexión, reversed lo invierte para
                 //  obtener los más recientes
@@ -31,13 +37,13 @@ public class Desafio2Service {
 
     // usuario más popular (o los usuarios, en caso de empate)
     public List<Usuario> obtenerUsuariosMasPopulares() {
-        return obtenerConMasSeguidores(dataLoader.getTodosLosUsuarios());
+        return obtenerConMasSeguidores(repository.getTodosLosUsuarios());
     }
 
     // usuario inactivo con más seguidores (o los usuarios, en caso de empate)
     public List<Usuario> obtenerUsuariosInactivosConMasSeguidores() {
-        List<Usuario> inactivos = dataLoader.getTodosLosUsuarios().stream()
-                .filter(dataLoader::esInactivo)
+        List<Usuario> inactivos = repository.getTodosLosUsuarios().stream()
+                .filter(u -> u.esInactivoAntesDe(fechaLimite))
                 .toList();
 
         return obtenerConMasSeguidores(inactivos);
@@ -48,7 +54,7 @@ public class Desafio2Service {
         int maxSeguidores = -1;
 
         for (Usuario u : candidatos) {
-            int cantidadSeguidores = dataLoader.getSeguidoresDe(u.getId()).size();
+            int cantidadSeguidores = repository.getSeguidoresDe(u.getId()).size();
 
             if (cantidadSeguidores > maxSeguidores) {
                 maxSeguidores = cantidadSeguidores;
@@ -58,7 +64,6 @@ public class Desafio2Service {
                 resultado.add(u);
             }
         }
-
         return resultado;
     }
 }
