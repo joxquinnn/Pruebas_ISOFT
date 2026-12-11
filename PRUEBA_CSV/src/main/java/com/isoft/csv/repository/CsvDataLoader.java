@@ -20,28 +20,31 @@ public class CsvDataLoader {
             DateTimeFormatter.ofPattern("yyyy-MM-dd"),
             DateTimeFormatter.ofPattern("dd-MM-yyyy")
     );
+    private final LocalDate fechaLimite = LocalDate.of(2020,7,1);
+
+    private LocalDate parsearFecha(String texto) {
+        for (DateTimeFormatter fmt : FORMATOS_FECHA) {
+            try { return LocalDate.parse(texto, fmt); } catch (Exception ignored) {}
+        }
+        throw new IllegalArgumentException("Formato de fecha no soportado: " + texto);
+    }
+
+    private Set<Integer> parsearIds(String texto) {
+        Set<Integer> ids = new HashSet<>();
+        if (texto.isBlank()) return ids;
+        for (String parte : texto.split(",")) {
+            String limpio = parte.trim();
+            if (!limpio.isEmpty()) {
+                int val = Integer.parseInt(limpio);
+                if (val > 0) ids.add(val);
+            }
+        }
+        return ids;
+    }
 
     private final Map<String, Usuario> usuariosPorCorreo = new LinkedHashMap<>();
     private final Map<Integer, Usuario> usuariosPorId = new HashMap<>();
     private final Map<Integer, Set<Integer>> seguidoresPorUsuarioId = new HashMap<>();
-
-    @PostConstruct
-    public void cargarDatos() {
-        cargarArchivo("datasets/dataset1.csv");
-        cargarArchivo("datasets/dataset2.csv");
-
-        for (Usuario u : usuariosPorCorreo.values()) {
-            usuariosPorId.put(u.getId(), u);
-            seguidoresPorUsuarioId.put(u.getId(), new HashSet<>());
-        }
-
-        for (Usuario u : usuariosPorId.values()) {
-            u.getSiguiendo().removeIf(id -> !usuariosPorId.containsKey(id));
-            for (Integer seguidoId : u.getSiguiendo()) {
-                seguidoresPorUsuarioId.get(seguidoId).add(u.getId());
-            }
-        }
-    }
 
     private void cargarArchivo(String rutaClasspath) {
         try (BufferedReader br = new BufferedReader(
@@ -71,24 +74,22 @@ public class CsvDataLoader {
         }
     }
 
-    private LocalDate parsearFecha(String texto) {
-        for (DateTimeFormatter fmt : FORMATOS_FECHA) {
-            try { return LocalDate.parse(texto, fmt); } catch (Exception ignored) {}
-        }
-        throw new IllegalArgumentException("Formato de fecha no soportado: " + texto);
-    }
+    @PostConstruct
+    public void cargarDatos() {
+        cargarArchivo("datasets/dataset1.csv");
+        cargarArchivo("datasets/dataset2.csv");
 
-    private Set<Integer> parsearIds(String texto) {
-        Set<Integer> ids = new HashSet<>();
-        if (texto.isBlank()) return ids;
-        for (String parte : texto.split(",")) {
-            String limpio = parte.trim();
-            if (!limpio.isEmpty()) {
-                int val = Integer.parseInt(limpio);
-                if (val > 0) ids.add(val);
+        for (Usuario u : usuariosPorCorreo.values()) {
+            usuariosPorId.put(u.getId(), u);
+            seguidoresPorUsuarioId.put(u.getId(), new HashSet<>());
+        }
+
+        for (Usuario u : usuariosPorId.values()) {
+            u.getSiguiendo().removeIf(id -> !usuariosPorId.containsKey(id));
+            for (Integer seguidoId : u.getSiguiendo()) {
+                seguidoresPorUsuarioId.get(seguidoId).add(u.getId());
             }
         }
-        return ids;
     }
 
     public Collection<Usuario> getTodosLosUsuarios() { return usuariosPorId.values(); }
@@ -96,4 +97,6 @@ public class CsvDataLoader {
     public Set<Integer> getSeguidoresDe(int usuarioId) {
         return seguidoresPorUsuarioId.getOrDefault(usuarioId, Collections.emptySet());
     }
+    // un usuario está inactivo si su última conexión es anterior a la fecha límite
+    public boolean esInactivo(Usuario usuario) { return usuario.getUltimaConexion().isBefore(fechaLimite); }
 }
