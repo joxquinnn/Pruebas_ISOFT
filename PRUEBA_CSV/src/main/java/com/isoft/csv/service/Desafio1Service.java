@@ -4,7 +4,6 @@ import com.isoft.csv.model.Usuario;
 import com.isoft.csv.repository.CsvDataLoader;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -13,7 +12,6 @@ import java.util.Set;
 @Service
 public class Desafio1Service {
     private final CsvDataLoader dataLoader;
-    private final LocalDate fechaLimite = LocalDate.of(2020,7,1);
 
     public Desafio1Service(CsvDataLoader dataLoader) {
         this.dataLoader = dataLoader;
